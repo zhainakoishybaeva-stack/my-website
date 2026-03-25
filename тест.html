@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="kk" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ақылды Жылыжай - Оқыту Жүйесі</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Nunito', sans-serif; }
+    .gradient-bg { background: linear-gradient(135deg, #0f4c3a 0%, #1a7a5c 50%, #2d9a6e 100%); }
+    .card-glass { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); }
+    .sensor-card { transition: all 0.3s ease; }
+    .sensor-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+    .nav-btn { transition: all 0.2s ease; }
+    .nav-btn:hover:not(:disabled) { transform: scale(1.02); }
+    .nav-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .tab-active { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+    .correct-answer { animation: correctPulse 0.5s ease; }
+    .wrong-answer { animation: wrongShake 0.5s ease; }
+    @keyframes correctPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    @keyframes wrongShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+    .draggable { cursor: grab; transition: all 0.2s ease; }
+    .draggable:active { cursor: grabbing; }
+    .drop-zone { transition: all 0.2s ease; min-height: 50px; }
+    .drop-zone.drag-over { background: #d1fae5; border-color: #10b981; }
+    .matched { background: #d1fae5 !important; border-color: #10b981 !important; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full overflow-auto gradient-bg">
+  <div id="app" class="min-h-full w-full p-4 md:p-6"><!-- Header -->
+   <header class="text-center mb-6">
+    <h1 id="main-title" class="text-2xl md:text-4xl font-extrabold text-white mb-2 drop-shadow-lg">🌱 «Ақылды жылыжай»: Автоматтандырылған жүйенің өсімдік физиологиясына әсері</h1>
+    <p id="teacher-display" class="text-emerald-200 text-lg"></p>
+   </header><!-- Navigation Tabs -->
+   <nav class="flex flex-wrap justify-center gap-2 mb-6"><button onclick="showSection('theory')" id="tab-theory" class="nav-btn tab-active px-4 py-2 rounded-full font-bold text-sm md:text-base shadow-lg"> 📚 Теория </button> <button onclick="showSection('truefalse')" id="tab-truefalse" class="nav-btn bg-white/20 text-white px-4 py-2 rounded-full font-bold text-sm md:text-base shadow-lg"> ✅ Дұрыс/Бұрыс </button> <button onclick="showSection('matching')" id="tab-matching" class="nav-btn bg-white/20 text-white px-4 py-2 rounded-full font-bold text-sm md:text-base shadow-lg"> 🔗 Сәйкестендіру </button> <button onclick="showSection('test')" id="tab-test" class="nav-btn bg-white/20 text-white px-4 py-2 rounded-full font-bold text-sm md:text-base shadow-lg"> 📝 Тест </button> <button onclick="showSection('results')" id="tab-results" class="nav-btn bg-white/20 text-white px-4 py-2 rounded-full font-bold text-sm md:text-base shadow-lg"> 📊 Нәтижелер </button>
+   </nav><!-- Student Name Input -->
+   <div id="student-input" class="card-glass rounded-2xl p-6 max-w-md mx-auto mb-6 shadow-xl">
+    <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">👤 Оқушы тіркеу</h3><input type="text" id="student-name" placeholder="Аты-жөніңізді енгізіңіз" class="w-full p-3 border-2 border-emerald-300 rounded-xl focus:border-emerald-500 focus:outline-none text-lg"> <button onclick="startLearning()" class="w-full mt-4 bg-gradient-to-r from-emerald-500 to-green-600 text-white py-3 rounded-xl font-bold text-lg hover:from-emerald-600 hover:to-green-700 transition-all shadow-lg"> Бастау 🚀 </button>
+   </div><!-- Main Content -->
+   <main id="main-content" class="hidden"><!-- SECTION 1: THEORY -->
+    <section id="section-theory" class="card-glass rounded-2xl p-6 shadow-xl mb-6">
+     <h2 class="text-2xl font-bold text-emerald-700 mb-6 flex items-center gap-2"><span class="text-3xl">📚</span> Теориялық материал</h2><!-- Introduction -->
+     <div class="bg-gradient-to-r from-emerald-50 to-green-50 rounded-xl p-5 mb-6 border-l-4 border-emerald-500">
+      <h3 class="font-bold text-lg text-emerald-800 mb-3">🎯 Жобаның мақсаты</h3>
+      <p class="text-gray-700 leading-relaxed">Ақылды жылыжай жүйесі - бұл Arduino микроконтроллері мен әртүрлі сенсорлар көмегімен өсімдіктердің өсу жағдайларын автоматты түрде бақылайтын және реттейтін жүйе. Бұл жүйе температура, ылғалдылық, жарықтандыру және топырақ ылғалдылығын өлшейді және қажет болған жағдайда суару, желдету немесе жарықтандыру жүйелерін автоматты түрде қосады.</p>
+     </div><!-- Components Grid -->
+     <h3 class="font-bold text-xl text-gray-800 mb-4">🔧 Жүйе компоненттері</h3>
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6"><!-- Arduino UNO -->
+      <div class="sensor-card bg-blue-50 rounded-xl p-4 border-2 border-blue-200">
+       <div class="text-4xl mb-3">
+        🎛️
+       </div>
+       <h4 class="font-bold text-blue-800 text-lg mb-2">Arduino UNO + USB кабелі</h4>
+       <p class="text-gray-600 text-sm mb-3">Жүйенің «миы» - барлық сенсорлардан деректерді қабылдап, басқару командаларын жібереді.</p>
+       <div class="bg-blue-100 rounded-lg p-2 text-xs text-blue-700"><strong>Сипаттамасы:</strong> ATmega328P микроконтроллер, 14 сандық, 6 аналогтық пин
+       </div>
+      </div><!-- Soil Moisture Sensor -->
+      <div class="sensor-card bg-amber-50 rounded-xl p-4 border-2 border-amber-200">
+       <div class="text-4xl mb-3">
+        🌱
+       </div>
+       <h4 class="font-bold text-amber-800 text-lg mb-2">Топырақ ылғалдылық сенсоры</h4>
+       <p class="text-gray-600 text-sm mb-3">Топырақтың ылғалдылық деңгейін өлшейді және суару қажеттілігін анықтайды.</p>
+       <div class="bg-amber-100 rounded-lg p-2 text-xs text-amber-700"><strong>Жұмыс принципі:</strong> Екі электрод арасындағы кедергіні өлшейді (0-1023 мән)
+       </div>
+      </div><!-- DHT Sensor -->
+      <div class="sensor-card bg-cyan-50 rounded-xl p-4 border-2 border-cyan-200">
+       <div class="text-4xl mb-3">
+        🌡️
+       </div>
+       <h4 class="font-bold text-cyan-800 text-lg mb-2">DHT11/DHT22 сенсоры</h4>
+       <p class="text-gray-600 text-sm mb-3">Ауа температурасы мен ылғалдылығын өлшейді.</p>
+       <div class="bg-cyan-100 rounded-lg p-2 text-xs text-cyan-700"><strong>Диапазон:</strong> Температура: 0-50°C, Ылғалдылық: 20-90%
+       </div>
+      </div><!-- Photoresistor -->
+      <div class="sensor-card bg-yellow-50 rounded-xl p-4 border-2 border-yellow-200">
+       <div class="text-4xl mb-3">
+        ☀️
+       </div>
+       <h4 class="font-bold text-yellow-800 text-lg mb-2">Фоторезистор (LDR)</h4>
+       <p class="text-gray-600 text-sm mb-3">Жарық деңгейін өлшейді және қосымша жарықтандыру қажеттілігін анықтайды.</p>
+       <div class="bg-yellow-100 rounded-lg p-2 text-xs text-yellow-700"><strong>Принцип:</strong> Жарық көп болса - кедергі аз, қараңғыда - кедергі жоғары
+       </div>
+      </div><!-- HC-SR04 -->
+      <div class="sensor-card bg-purple-50 rounded-xl p-4 border-2 border-purple-200">
+       <div class="text-4xl mb-3">
+        📏
+       </div>
+       <h4 class="font-bold text-purple-800 text-lg mb-2">HC-SR04 ультрадыбыстық сенсор</h4>
+       <p class="text-gray-600 text-sm mb-3">Су резервуарындағы су деңгейін немесе өсімдік биіктігін өлшейді.</p>
+       <div class="bg-purple-100 rounded-lg p-2 text-xs text-purple-700"><strong>Диапазон:</strong> 2см - 400см, дәлдік: 3мм
+       </div>
+      </div><!-- Relay -->
+      <div class="sensor-card bg-red-50 rounded-xl p-4 border-2 border-red-200">
+       <div class="text-4xl mb-3">
+        🔌
+       </div>
+       <h4 class="font-bold text-red-800 text-lg mb-2">Реле модулі</h4>
+       <p class="text-gray-600 text-sm mb-3">Жоғары қуатты құрылғыларды (помпа, желдеткіш) Arduino арқылы басқарады.</p>
+       <div class="bg-red-100 rounded-lg p-2 text-xs text-red-700"><strong>Қызметі:</strong> 5V сигналмен 220V құрылғыларды қосу/өшіру
+       </div>
+      </div><!-- Water Pump -->
+      <div class="sensor-card bg-sky-50 rounded-xl p-4 border-2 border-sky-200">
+       <div class="text-4xl mb-3">
+        💧
+       </div>
+       <h4 class="font-bold text-sky-800 text-lg mb-2">Су помпасы</h4>
+       <p class="text-gray-600 text-sm mb-3">Автоматты суару жүйесінің негізгі элементі.</p>
+       <div class="bg-sky-100 rounded-lg p-2 text-xs text-sky-700"><strong>Қуаты:</strong> 3-12V, реле арқылы басқарылады
+       </div>
+      </div><!-- Resistor -->
+      <div class="sensor-card bg-gray-50 rounded-xl p-4 border-2 border-gray-200">
+       <div class="text-4xl mb-3">
+        ⚡
+       </div>
+       <h4 class="font-bold text-gray-800 text-lg mb-2">Резисторлар</h4>
+       <p class="text-gray-600 text-sm mb-3">Токты шектеу және кернеуді бөлу үшін қолданылады.</p>
+       <div class="bg-gray-100 rounded-lg p-2 text-xs text-gray-700"><strong>Қолданылуы:</strong> LED қорғау, сенсор схемалары (10kΩ, 220Ω)
+       </div>
+      </div>
+     </div><!-- Code Example -->
+     <h3 class="font-bold text-xl text-gray-800 mb-4">💻 Бағдарламалық код мысалы</h3>
+     <div class="bg-gray-900 rounded-xl p-4 overflow-x-auto mb-6">
+      <pre class="text-green-400 text-sm"><code>#include &lt;DHT.h&gt;
+
+const int photoPin = A0;
+const int relPin = 4;
+void setup() {
+  // put your setup code here, to run once:
+pinMode(photoPin,INPUT);
+pinMode(relPin,OUTPUT);
+}
+void loop() {
+  // put your main code here, to run repeatedly:
+if(analogRead(photoPin)< 200)
+  digitalWrite(relPin,HIGH);
+if(analogRead(photoPin)>600)
+  digitalWrite(relPin,LOW);
+}
+#define BLYNK_TEMPLATE_ID "TMPLnIGfuF3C"
+#define BLYNK_DEVICE_NAME "Temperature maket"
+#define BLYNK_AUTH_TOKEN "ESU5GgWunGKRTKGoUtQXTVsHR2TnxWdG"
+#define BLYNK_PRINT Serial
+#include <SPI.h>
+#include <ESP8266WiFi.h>
+#include <BlynkSimpleEsp8266.h>  
+#include <DHT.h>
+char auth[] = "ESU5GgWunGKRTKGoUtQXTVsHR2TnxWdG";
+char ssid[] = "TP-Link_4948";
+char pass[] = "********";
+#define DHTPIN D4      
+#define DHTTYPE DHT11   
+
+DHT dht(DHTPIN, DHTTYPE);
+BlynkTimer timer;
+void sendSensor()
+{
+  float h = dht.readHumidity();
+  float t = dht.readTemperature(); 
+  if (isnan(h) || isnan(t)) {
+    Serial.println("Failed to read from DHT sensor!");
+    return;
+  }
+  Blynk.virtualWrite(V5, h);
+  Blynk.virtualWrite(V6, t);
+}
+void setup()
+{
+  Serial.begin(115200);
+  Blynk.begin(auth, ssid, pass);
+  dht.begin();
+  timer.setInterval(1000L, sendSensor);
+}
+void loop()
+{
+  Blynk.run();
+  timer.run();
+}
+
+}</code></pre>
+     </div><!-- Plant Physiology -->
+     <h3 class="font-bold text-xl text-gray-800 mb-4">🌿 Өсімдік физиологиясына әсері</h3>
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-green-50 rounded-xl p-4 border border-green-200">
+       <h4 class="font-bold text-green-800 mb-2">✨ Артықшылықтары</h4>
+       <ul class="text-gray-700 text-sm space-y-2">
+        <li>• Оңтайлы температура режимін ұстау - фотосинтез процесін жақсартады</li>
+        <li>• Дұрыс суару - тамыр жүйесінің дамуына көмектеседі</li>
+        <li>• Жеткілікті жарық - хлорофилл синтезін қамтамасыз етеді</li>
+        <li>• Ылғалдылық бақылау - транспирация процесін реттейді</li>
+       </ul>
+      </div>
+      <div class="bg-blue-50 rounded-xl p-4 border border-blue-200">
+       <h4 class="font-bold text-blue-800 mb-2">📈 Нәтижелер</h4>
+       <ul class="text-gray-700 text-sm space-y-2">
+        <li>• Өнімділік 30-40% артады</li>
+        <li>• Су шығыны 50% азаяды</li>
+        <li>• Өсімдік аурулары азаяды</li>
+        <li>• Жұмыс күшін үнемдейді</li>
+       </ul>
+      </div>
+     </div><button onclick="showSection('truefalse')" class="mt-6 w-full bg-gradient-to-r from-emerald-500 to-green-600 text-white py-3 rounded-xl font-bold text-lg hover:from-emerald-600 hover:to-green-700 transition-all shadow-lg"> Келесі бөлім: Дұрыс/Бұрыс тапсырмасы → </button>
+    </section><!-- SECTION 2: TRUE/FALSE -->
+    <section id="section-truefalse" class="card-glass rounded-2xl p-6 shadow-xl mb-6 hidden">
+     <h2 class="text-2xl font-bold text-emerald-700 mb-6 flex items-center gap-2"><span class="text-3xl">✅</span> Дұрыс/Бұрыс тапсырмасы</h2>
+     <p class="text-gray-600 mb-6">Әр сұраққа «Дұрыс» немесе «Бұрыс» деп жауап беріңіз.</p>
+     <div id="truefalse-questions" class="space-y-4"></div>
+     <div id="truefalse-result" class="hidden mt-6 p-4 rounded-xl text-center"></div><button onclick="checkTrueFalse()" id="btn-check-tf" class="mt-6 w-full bg-gradient-to-r from-blue-500 to-blue-600 text-white py-3 rounded-xl font-bold text-lg hover:from-blue-600 hover:to-blue-700 transition-all shadow-lg"> Жауаптарды тексеру ✓ </button> <button onclick="showSection('matching')" id="btn-next-tf" class="hidden mt-4 w-full bg-gradient-to-r from-emerald-500 to-green-600 text-white py-3 rounded-xl font-bold text-lg hover:from-emerald-600 hover:to-green-700 transition-all shadow-lg"> Келесі бөлім: Сәйкестендіру → </button>
+    </section><!-- SECTION 3: MATCHING -->
+    <section id="section-matching" class="card-glass rounded-2xl p-6 shadow-xl mb-6 hidden">
+     <h2 class="text-2xl font-bold text-emerald-700 mb-6 flex items-center gap-2"><span class="text-3xl">🔗</span> Сәйкестендіру тапсырмасы</h2>
+     <p class="text-gray-600 mb-6">Сол жақтағы элементтерді оң жақтағы сипаттамаларға сәйкес жұптастырыңыз. Элементті басып, сәйкес жауапты таңдаңыз.</p>
+     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div>
+       <h3 class="font-bold text-gray-700 mb-3">📦 Компоненттер</h3>
+       <div id="matching-items" class="space-y-3"></div>
+      </div>
+      <div>
+       <h3 class="font-bold text-gray-700 mb-3">📝 Сипаттамалар</h3>
+       <div id="matching-definitions" class="space-y-3"></div>
+      </div>
+     </div>
+     <div id="matching-result" class="hidden mt-6 p-4 rounded-xl text-center"></div><button onclick="checkMatching()" id="btn-check-match" class="mt-6 w-full bg-gradient-to-r from-purple-500 to-purple-600 text-white py-3 rounded-xl font-bold text-lg hover:from-purple-600 hover:to-purple-700 transition-all shadow-lg"> Жауаптарды тексеру ✓ </button> <button onclick="showSection('test')" id="btn-next-match" class="hidden mt-4 w-full bg-gradient-to-r from-emerald-500 to-green-600 text-white py-3 rounded-xl font-bold text-lg hover:from-emerald-600 hover:to-green-700 transition-all shadow-lg"> Келесі бөлім: Тест жұмысы → </button>
+    </section><!-- SECTION 4: TEST -->
+    <section id="section-test" class="card-glass rounded-2xl p-6 shadow-xl mb-6 hidden">
+     <h2 class="text-2xl font-bold text-emerald-700 mb-6 flex items-center gap-2"><span class="text-3xl">📝</span> Тест жұмысы</h2>
+     <p class="text-gray-600 mb-6">Әр сұраққа бір дұрыс жауап таңдаңыз.</p>
+     <div id="test-questions" class="space-y-6"></div>
+     <div id="test-result" class="hidden mt-6 p-4 rounded-xl text-center"></div><button onclick="checkTest()" id="btn-check-test" class="mt-6 w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white py-3 rounded-xl font-bold text-lg hover:from-orange-600 hover:to-orange-700 transition-all shadow-lg"> Тестті аяқтау ✓ </button> <button onclick="saveAndShowResults()" id="btn-save-results" class="hidden mt-4 w-full bg-gradient-to-r from-emerald-500 to-green-600 text-white py-3 rounded-xl font-bold text-lg hover:from-emerald-600 hover:to-green-700 transition-all shadow-lg"> Нәтижелерді сақтау және көру 📊 </button>
+    </section><!-- SECTION 5: RESULTS -->
+    <section id="section-results" class="card-glass rounded-2xl p-6 shadow-xl mb-6 hidden">
+     <h2 class="text-2xl font-bold text-emerald-700 mb-6 flex items-center gap-2"><span class="text-3xl">📊</span> Нәтижелер</h2>
+     <div id="current-results" class="bg-gradient-to-r from-emerald-50 to-green-50 rounded-xl p-6 mb-6 border-2 border-emerald-200">
+      <h3 class="font-bold text-xl text-emerald-800 mb-4">Сіздің нәтижеңіз</h3>
+      <div id="result-details" class="space-y-3"></div>
+     </div>
+     <h3 class="font-bold text-lg text-gray-700 mb-4">📋 Барлық оқушылар нәтижелері</h3>
+     <div id="all-results" class="space-y-3 max-h-96 overflow-y-auto"></div><button onclick="resetQuiz()" class="mt-6 w-full bg-gradient-to-r from-gray-500 to-gray-600 text-white py-3 rounded-xl font-bold text-lg hover:from-gray-600 hover:to-gray-700 transition-all shadow-lg"> Қайта бастау 🔄 </button>
+    </section>
+   </main>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      main_title: '🌱 «Ақылды жылыжай»: Автоматтандырылған жүйенің өсімдік физиологиясына әсері',
+      teacher_name: '',
+      background_color: '#0f4c3a',
+      surface_color: '#ffffff',
+      text_color: '#1f2937',
+      primary_action_color: '#10b981',
+      secondary_action_color: '#3b82f6'
+    };
+
+    // Current state
+    let currentStudent = '';
+    let scores = { trueFalse: 0, matching: 0, test: 0 };
+    let allStudentResults = [];
+
+    // True/False questions
+    const trueFalseQuestions = [
+      { q: "Arduino UNO-да 14 сандық пин бар.", a: true },
+      { q: "DHT11 сенсоры тек температураны өлшейді.", a: false },
+      { q: "Фоторезистор жарық көп болғанда кедергісі азаяды.", a: true },
+      { q: "HC-SR04 сенсоры инфрақызыл сәулемен жұмыс істейді.", a: false },
+      { q: "Реле модулі Arduino-ның 5V сигналымен жоғары қуатты құрылғыларды басқарады.", a: true },
+      { q: "Топырақ ылғалдылық сенсоры цифрлық сигнал береді.", a: false },
+      { q: "Ақылды жылыжай жүйесі су шығынын 50% азайта алады.", a: true },
+      { q: "pinMode() функциясы айнымалы жариялау үшін қолданылады.", a: false },
+      { q: "Оңтайлы температура өсімдіктің фотосинтез процесін жақсартады.", a: true },
+      { q: "analogRead() функциясы 0-255 аралығында мән қайтарады.", a: false }
+    ];
+
+    // Matching pairs
+    const matchingPairs = [
+      { item: "Arduino UNO", definition: "Жүйенің басқару тақтасы (микроконтроллер)" },
+      { item: "DHT11/DHT22", definition: "Температура мен ауа ылғалдылығын өлшейді" },
+      { item: "Топырақ сенсоры", definition: "Жердің ылғалдылық деңгейін анықтайды" },
+      { item: "Фоторезистор", definition: "Жарық қарқындылығын өлшейді" },
+      { item: "HC-SR04", definition: "Ультрадыбыспен қашықтықты өлшейді" },
+      { item: "Реле модулі", definition: "Жоғары қуатты құрылғыларды қосады/өшіреді" },
+      { item: "Су помпасы", definition: "Өсімдіктерді автоматты суару үшін" },
+      { item: "Резистор", definition: "Токты шектеу және кернеуді бөлу" }
+    ];
+
+    // Test questions
+    const testQuestions = [
+      {
+        q: "Arduino UNO-да қанша аналогтық пин бар?",
+        options: ["4", "6", "8", "10"],
+        correct: 1
+      },
+      {
+        q: "DHT11 сенсорының температура өлшеу диапазоны қандай?",
+        options: ["-40°C - 80°C", "0°C - 50°C", "-10°C - 60°C", "10°C - 40°C"],
+        correct: 1
+      },
+      {
+        q: "HC-SR04 сенсорының максималды өлшеу қашықтығы қанша?",
+        options: ["100см", "200см", "400см", "500см"],
+        correct: 2
+      },
+      {
+        q: "analogRead() функциясы қандай мән диапазонын қайтарады?",
+        options: ["0-255", "0-512", "0-1023", "0-4096"],
+        correct: 2
+      },
+      {
+        q: "Өсімдіктер үшін фотосинтез процесінде қай фактор маңызды емес?",
+        options: ["Жарық", "Көмірқышқыл газы", "Дыбыс", "Су"],
+        correct: 2
+      },
+      {
+        q: "Реле модулі не үшін қолданылады?",
+        options: ["Температураны өлшеу", "Жарықты өлшеу", "Қуатты құрылғыларды басқару", "Деректерді сақтау"],
+        correct: 2
+      },
+      {
+        q: "Топырақ ылғалдылық сенсоры қай принципте жұмыс істейді?",
+        options: ["Ультрадыбыс", "Инфрақызыл сәуле", "Электр кедергісі", "Магнит өрісі"],
+        correct: 2
+      },
+      {
+        q: "Ақылды жылыжай жүйесінің басты артықшылығы қандай?",
+        options: ["Арзан бағасы", "Автоматтандыру және тиімділік", "Оңай орнату", "Сыртқы көрінісі"],
+        correct: 1
+      },
+      {
+        q: "delay(1000) функциясы қанша уақыт күтеді?",
+        options: ["1 микросекунд", "1 миллисекунд", "1 секунд", "1 минут"],
+        correct: 2
+      },
+      {
+        q: "Транспирация дегеніміз не?",
+        options: ["Өсімдіктің су сіңіруі", "Жапырақтан судың булануы", "Фотосинтез", "Тыныс алу"],
+        correct: 1
+      }
+    ];
+
+    let selectedMatchItem = null;
+    let matchingAnswers = {};
+    let trueFalseAnswers = {};
+    let testAnswers = {};
+
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          const title = config.main_title || defaultConfig.main_title;
+          const teacher = config.teacher_name || defaultConfig.teacher_name;
+          
+          document.getElementById('main-title').textContent = title;
+          document.getElementById('teacher-display').textContent = teacher ? `Мұғалім: ${teacher}` : '';
+          
+          document.body.style.background = `linear-gradient(135deg, ${config.background_color || defaultConfig.background_color} 0%, #1a7a5c 50%, #2d9a6e 100%)`;
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (v) => { config.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (v) => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['main_title', config.main_title || defaultConfig.main_title],
+          ['teacher_name', config.teacher_name || defaultConfig.teacher_name]
+        ])
+      });
+    }
+
+    // Initialize Data SDK
+    const dataHandler = {
+      onDataChanged(data) {
+        allStudentResults = data;
+        renderAllResults();
+      }
+    };
+
+    if (window.dataSdk) {
+      window.dataSdk.init(dataHandler);
+    }
+
+    // Show section
+    function showSection(section) {
+      ['theory', 'truefalse', 'matching', 'test', 'results'].forEach(s => {
+        document.getElementById(`section-${s}`).classList.add('hidden');
+        document.getElementById(`tab-${s}`).classList.remove('tab-active');
+        document.getElementById(`tab-${s}`).classList.add('bg-white/20', 'text-white');
+      });
+      
+      document.getElementById(`section-${section}`).classList.remove('hidden');
+      document.getElementById(`tab-${section}`).classList.add('tab-active');
+      document.getElementById(`tab-${section}`).classList.remove('bg-white/20', 'text-white');
+    }
+
+    // Start learning
+    function startLearning() {
+      const name = document.getElementById('student-name').value.trim();
+      if (!name) {
+        document.getElementById('student-name').style.borderColor = '#ef4444';
+        return;
+      }
+      currentStudent = name;
+      document.getElementById('student-input').classList.add('hidden');
+      document.getElementById('main-content').classList.remove('hidden');
+      
+      initTrueFalse();
+      initMatching();
+      initTest();
+    }
+
+    // Initialize True/False
+    function initTrueFalse() {
+      const container = document.getElementById('truefalse-questions');
+      container.innerHTML = trueFalseQuestions.map((q, i) => `
+        <div class="bg-gray-50 rounded-xl p-4 border-2 border-gray-200" id="tf-q-${i}">
+          <p class="font-medium text-gray-800 mb-3">${i + 1}. ${q.q}</p>
+          <div class="flex gap-3">
+            <button onclick="selectTF(${i}, true)" id="tf-${i}-true" class="flex-1 py-2 px-4 rounded-lg border-2 border-emerald-300 bg-white hover:bg-emerald-50 font-semibold text-emerald-700 transition-all">
+              ✓ Дұрыс
+            </button>
+            <button onclick="selectTF(${i}, false)" id="tf-${i}-false" class="flex-1 py-2 px-4 rounded-lg border-2 border-red-300 bg-white hover:bg-red-50 font-semibold text-red-700 transition-all">
+              ✗ Бұрыс
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectTF(index, answer) {
+      trueFalseAnswers[index] = answer;
+      
+      document.getElementById(`tf-${index}-true`).classList.remove('bg-emerald-500', 'text-white');
+      document.getElementById(`tf-${index}-false`).classList.remove('bg-red-500', 'text-white');
+      
+      if (answer) {
+        document.getElementById(`tf-${index}-true`).classList.add('bg-emerald-500', 'text-white');
+      } else {
+        document.getElementById(`tf-${index}-false`).classList.add('bg-red-500', 'text-white');
+      }
+    }
+
+    function checkTrueFalse() {
+      let correct = 0;
+      trueFalseQuestions.forEach((q, i) => {
+        const card = document.getElementById(`tf-q-${i}`);
+        if (trueFalseAnswers[i] === q.a) {
+          correct++;
+          card.classList.add('correct-answer');
+          card.style.borderColor = '#10b981';
+          card.style.background = '#d1fae5';
+        } else {
+          card.classList.add('wrong-answer');
+          card.style.borderColor = '#ef4444';
+          card.style.background = '#fee2e2';
+        }
+      });
+      
+      scores.trueFalse = correct;
+      const resultDiv = document.getElementById('truefalse-result');
+      resultDiv.classList.remove('hidden');
+      resultDiv.className = `mt-6 p-4 rounded-xl text-center ${correct >= 7 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
+      resultDiv.innerHTML = `<span class="text-2xl font-bold">${correct}/${trueFalseQuestions.length}</span> дұрыс жауап!`;
+      
+      document.getElementById('btn-check-tf').classList.add('hidden');
+      document.getElementById('btn-next-tf').classList.remove('hidden');
+    }
+
+    // Initialize Matching
+    function initMatching() {
+      const shuffledDefs = [...matchingPairs].sort(() => Math.random() - 0.5);
+      
+      document.getElementById('matching-items').innerHTML = matchingPairs.map((p, i) => `
+        <div id="match-item-${i}" onclick="selectMatchItem(${i})" class="draggable bg-blue-50 border-2 border-blue-300 rounded-xl p-3 cursor-pointer hover:bg-blue-100 transition-all">
+          <span class="font-semibold text-blue-800">${p.item}</span>
+          <span id="match-status-${i}" class="ml-2 text-sm text-gray-500"></span>
+        </div>
+      `).join('');
+      
+      document.getElementById('matching-definitions').innerHTML = shuffledDefs.map((p, i) => `
+        <div id="match-def-${i}" data-def="${p.definition}" onclick="selectMatchDef(${i})" class="drop-zone bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl p-3 cursor-pointer hover:bg-gray-100 transition-all">
+          <span class="text-gray-700">${p.definition}</span>
+        </div>
+      `).join('');
+    }
+
+    function selectMatchItem(index) {
+      if (selectedMatchItem !== null) {
+        document.getElementById(`match-item-${selectedMatchItem}`).classList.remove('ring-2', 'ring-blue-500');
+      }
+      selectedMatchItem = index;
+      document.getElementById(`match-item-${index}`).classList.add('ring-2', 'ring-blue-500');
+    }
+
+    function selectMatchDef(defIndex) {
+      if (selectedMatchItem === null) return;
+      
+      const defElement = document.getElementById(`match-def-${defIndex}`);
+      const definition = defElement.dataset.def;
+      
+      matchingAnswers[selectedMatchItem] = definition;
+      
+      document.getElementById(`match-status-${selectedMatchItem}`).textContent = '✓';
+      document.getElementById(`match-item-${selectedMatchItem}`).classList.remove('ring-2', 'ring-blue-500');
+      document.getElementById(`match-item-${selectedMatchItem}`).classList.add('matched');
+      defElement.classList.add('matched');
+      
+      selectedMatchItem = null;
+    }
+
+    function checkMatching() {
+      let correct = 0;
+      matchingPairs.forEach((p, i) => {
+        const itemEl = document.getElementById(`match-item-${i}`);
+        if (matchingAnswers[i] === p.definition) {
+          correct++;
+          itemEl.style.borderColor = '#10b981';
+          itemEl.style.background = '#d1fae5';
+        } else {
+          itemEl.style.borderColor = '#ef4444';
+          itemEl.style.background = '#fee2e2';
+        }
+      });
+      
+      scores.matching = correct;
+      const resultDiv = document.getElementById('matching-result');
+      resultDiv.classList.remove('hidden');
+      resultDiv.className = `mt-6 p-4 rounded-xl text-center ${correct >= 6 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
+      resultDiv.innerHTML = `<span class="text-2xl font-bold">${correct}/${matchingPairs.length}</span> дұрыс сәйкестендіру!`;
+      
+      document.getElementById('btn-check-match').classList.add('hidden');
+      document.getElementById('btn-next-match').classList.remove('hidden');
+    }
+
+    // Initialize Test
+    function initTest() {
+      document.getElementById('test-questions').innerHTML = testQuestions.map((q, i) => `
+        <div class="bg-gray-50 rounded-xl p-4 border-2 border-gray-200" id="test-q-${i}">
+          <p class="font-bold text-gray-800 mb-3">${i + 1}. ${q.q}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            ${q.options.map((opt, j) => `
+              <button onclick="selectTestAnswer(${i}, ${j})" id="test-${i}-${j}" class="text-left py-2 px-4 rounded-lg border-2 border-gray-300 bg-white hover:bg-gray-100 transition-all">
+                ${String.fromCharCode(65 + j)}) ${opt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectTestAnswer(qIndex, aIndex) {
+      testAnswers[qIndex] = aIndex;
+      
+      testQuestions[qIndex].options.forEach((_, j) => {
+        const btn = document.getElementById(`test-${qIndex}-${j}`);
+        btn.classList.remove('bg-blue-500', 'text-white', 'border-blue-500');
+      });
+      
+      const selected = document.getElementById(`test-${qIndex}-${aIndex}`);
+      selected.classList.add('bg-blue-500', 'text-white', 'border-blue-500');
+    }
+
+    function checkTest() {
+      let correct = 0;
+      testQuestions.forEach((q, i) => {
+        const card = document.getElementById(`test-q-${i}`);
+        if (testAnswers[i] === q.correct) {
+          correct++;
+          card.style.borderColor = '#10b981';
+          card.style.background = '#d1fae5';
+        } else {
+          card.style.borderColor = '#ef4444';
+          card.style.background = '#fee2e2';
+        }
+        
+        // Highlight correct answer
+        document.getElementById(`test-${i}-${q.correct}`).classList.add('ring-2', 'ring-emerald-500');
+      });
+      
+      scores.test = correct;
+      const resultDiv = document.getElementById('test-result');
+      resultDiv.classList.remove('hidden');
+      resultDiv.className = `mt-6 p-4 rounded-xl text-center ${correct >= 7 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
+      resultDiv.innerHTML = `<span class="text-2xl font-bold">${correct}/${testQuestions.length}</span> дұрыс жауап!`;
+      
+      document.getElementById('btn-check-test').classList.add('hidden');
+      document.getElementById('btn-save-results').classList.remove('hidden');
+    }
+
+    // Save results
+    async function saveAndShowResults() {
+      const total = scores.trueFalse + scores.matching + scores.test;
+      const maxTotal = trueFalseQuestions.length + matchingPairs.length + testQuestions.length;
+      
+      if (window.dataSdk && allStudentResults.length < 999) {
+        const btn = document.getElementById('btn-save-results');
+        btn.disabled = true;
+        btn.textContent = 'Сақталуда...';
+        
+        const result = await window.dataSdk.create({
+          student_name: currentStudent,
+          true_false_score: scores.trueFalse,
+          matching_score: scores.matching,
+          test_score: scores.test,
+          total_score: total,
+          completed_at: new Date().toISOString()
+        });
+        
+        btn.disabled = false;
+        btn.textContent = 'Нәтижелерді сақтау және көру 📊';
+        
+        if (!result.isOk) {
+          console.error('Failed to save results');
+        }
+      }
+      
+      renderCurrentResults(total, maxTotal);
+      showSection('results');
+    }
+
+    function renderCurrentResults(total, maxTotal) {
+      const percentage = Math.round((total / maxTotal) * 100);
+      let grade = '';
+      if (percentage >= 90) grade = '5 (Өте жақсы)';
+      else if (percentage >= 70) grade = '4 (Жақсы)';
+      else if (percentage >= 50) grade = '3 (Қанағаттанарлық)';
+      else grade = '2 (Қанағаттанарлықсыз)';
+      
+      document.getElementById('result-details').innerHTML = `
+        <p class="text-lg"><strong>Оқушы:</strong> ${currentStudent}</p>
+        <div class="grid grid-cols-3 gap-4 my-4">
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-2xl font-bold text-blue-600">${scores.trueFalse}/${trueFalseQuestions.length}</div>
+            <div class="text-sm text-gray-600">Дұрыс/Бұрыс</div>
+          </div>
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-2xl font-bold text-purple-600">${scores.matching}/${matchingPairs.length}</div>
+            <div class="text-sm text-gray-600">Сәйкестендіру</div>
+          </div>
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-2xl font-bold text-orange-600">${scores.test}/${testQuestions.length}</div>
+            <div class="text-sm text-gray-600">Тест</div>
+          </div>
+        </div>
+        <div class="text-center p-4 bg-white rounded-lg">
+          <div class="text-3xl font-bold ${percentage >= 50 ? 'text-emerald-600' : 'text-red-600'}">${total}/${maxTotal} (${percentage}%)</div>
+          <div class="text-xl font-semibold mt-2">Баға: ${grade}</div>
+        </div>
+      `;
+    }
+
+    function renderAllResults() {
+      const container = document.getElementById('all-results');
+      if (allStudentResults.length === 0) {
+        container.innerHTML = '<p class="text-gray-500 text-center py-4">Әзірге нәтижелер жоқ</p>';
+        return;
+      }
+      
+      const sorted = [...allStudentResults].sort((a, b) => b.total_score - a.total_score);
+      const maxTotal = trueFalseQuestions.length + matchingPairs.length + testQuestions.length;
+      
+      container.innerHTML = sorted.map((r, i) => {
+        const percentage = Math.round((r.total_score / maxTotal) * 100);
+        const date = new Date(r.completed_at).toLocaleString('kk-KZ');
+        return `
+          <div class="bg-white rounded-xl p-4 border ${i < 3 ? 'border-yellow-400' : 'border-gray-200'} flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`}</span>
+              <div>
+                <p class="font-bold text-gray-800">${r.student_name}</p>
+                <p class="text-xs text-gray-500">${date}</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p class="text-xl font-bold ${percentage >= 50 ? 'text-emerald-600' : 'text-red-600'}">${r.total_score}/${maxTotal}</p>
+              <p class="text-sm text-gray-500">${percentage}%</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resetQuiz() {
+      currentStudent = '';
+      scores = { trueFalse: 0, matching: 0, test: 0 };
+      trueFalseAnswers = {};
+      matchingAnswers = {};
+      testAnswers = {};
+      selectedMatchItem = null;
+      
+      document.getElementById('student-input').classList.remove('hidden');
+      document.getElementById('main-content').classList.add('hidden');
+      document.getElementById('student-name').value = '';
+      
+      // Reset buttons
+      document.getElementById('btn-check-tf').classList.remove('hidden');
+      document.getElementById('btn-next-tf').classList.add('hidden');
+      document.getElementById('btn-check-match').classList.remove('hidden');
+      document.getElementById('btn-next-match').classList.add('hidden');
+      document.getElementById('btn-check-test').classList.remove('hidden');
+      document.getElementById('btn-save-results').classList.add('hidden');
+      
+      // Reset result divs
+      document.getElementById('truefalse-result').classList.add('hidden');
+      document.getElementById('matching-result').classList.add('hidden');
+      document.getElementById('test-result').classList.add('hidden');
+      
+      showSection('theory');
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9dab9f2c21c05546',t:'MTc3MzI0MzI1MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
